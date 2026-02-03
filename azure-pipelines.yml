@@ -4,10 +4,10 @@
 # https://aka.ms/yaml
 
 trigger:
-- 3310
+- none
 
 pool:
-  vmImage: Ubuntu-latest
+  vmImage: Default
 
 steps:
 - script: echo Hello, world!
