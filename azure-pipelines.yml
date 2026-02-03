@@ -1,21 +1,34 @@
-# Starter pipeline
-# Start with a minimal pipeline that you can customize to build and deploy your code.
-# Add steps that build, run tests, deploy, and more:
-# https://aka.ms/yaml
-
-trigger:
-- none
+trigger: none
 
 pool:
   name: Default
   demands:
-  - agent.name -equals vm1
+    - agent.name -equals vm1
+
+variables:
+  mavenPOMFile: 'pom.xml'
 
 steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
+# 1. Get sources (implicit in YAML, no task needed)
 
-- script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
+# 2. Maven build
+- task: Maven@3
+  displayName: 'Maven pom.xml'
+  inputs:
+    mavenPomFile: '$(mavenPOMFile)'
+    goals: 'clean package'
+
+# 3. Copy files to artifact staging directory
+- task: CopyFiles@2
+  displayName: 'Copy Files to Artifact Staging Directory'
+  inputs:
+    SourceFolder: '$(System.DefaultWorkingDirectory)'
+    Contents: '**/target/*.jar'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)'
+
+# 4. Publish artifact
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact: drop'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'drop'
